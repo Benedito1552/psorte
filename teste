@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema em Slides</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f2f2f2; }
+    .slide { display: none; padding: 20px;  width: 100%;}
+    .active { display: block; }
+    header {
+      background: #333;
+      color: #fff;
+      padding: 10px;
+      text-align: center;
+    }
+    .menu {
+      margin: 10px 0;
+      text-align: center;
+     width: 100%;
+    align: center;
+    }
+    .menu button {
+      margin: 5px;
+      padding: 10px 15px;
+      cursor: pointer;
+     background: green;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SLIDE 0: LOGIN -->
+<div id="slide0" class="slide active">
+  <header><h2>AREA RESTRITA</h2></header>
+  <div style="text-align:center; margin-top: 50px;">
+    <input type="text" id="usuario" placeholder="Usuário"><br><br>
+    <input type="password" id="senha" placeholder="Senha"><br><br>
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<!-- SLIDE 1: ADM -->
+<div id="slide1" class="slide">
+  <header><h2>Painel ADM</h2></header>
+  <div class="menu">
+    <button onclick="mostrarSlide(3)">Cadastro de Vendedores</button>
+    <button onclick="mostrarSlide(4)">Caixa</button>
+    <button onclick="mostrarSlide(5)">Débitos e Créditos</button>
+    <button onclick="mostrarSlide(6)">Relatório</button>
+    <button onclick="mostrarSlide(7)">Backup</button>
+    <button onclick="logout()">Sair</button>
+  </div>
+</div>
+
+<!-- SLIDE 2: USUÁRIO -->
+<div id="slide2" class="slide">
+  <header><h2>Painel Usuário</h2></header>
+  <div class="menu">
+    <button onclick="mostrarSlide(4)">Caixa</button>
+    <button onclick="mostrarSlide(6)">Relatório</button>
+    <button onclick="mostrarSlide(7)">Backup</button>
+    <button onclick="logout()">Sair</button>
+  </div>
+</div>
+
+<!-- SLIDE 3: CADASTRO DE VENDEDORES -->
+<div id="slide3" class="slide">
+  <header><h2>Cadastro de Vendedores e Histórico de Vendas</h2></header>
+  
+  <!-- Formulário para novo vendedor -->
+  <div>
+    <label>Vendedor: <input type="text" id="nomeVendedor"></label><br><br>
+    <label>Cotação: <input type="number" id="cotacaoVendedor" step="0.01"></label><br><br>
+    <button onclick="cadastrarVendedor()">Cadastrar Vendedor</button>
+    <hr>
+  </div>
+
+  <!-- Lista de vendedores -->
+  <h3>Lista de Vendedores</h3>
+  <ul id="listaVendedores"></ul>
+
+  <!-- Histórico de vendas -->
+  <div id="historicoVendas" style="display:none;">
+    <h3 id="tituloHistorico"></h3>
+    <table border="1" cellpadding="5" cellspacing="0" id="tabelaVendas">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Recebido</th>
+          <th>Devolvido</th>
+          <th>Vendido</th>
+          <th>Apurado</th>
+          <th>Pago</th>
+          <th>Devendo</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <br>
+    <button onclick="adicionarVenda()">Adicionar Venda</button>
+    <button onclick="salvarVendas()">Salvar Vendas</button>
+    <button onclick="gerarPDF()">Gerar PDF</button>
+    <button onclick="fecharHistorico()">Fechar Histórico</button>
+  </div>
+  <br>
+  <button onclick="mostrarSlide(1)">Voltar ao Painel</button>
+</div>
+
+<!-- SLIDE 4: CAIXA -->
+<div id="slide4" class="slide">
+  <header><h2>Caixa</h2></header>
+  <!-- Conteúdo a implementar -->
+  <button onclick="mostrarSlide(1)">Voltar</button>
+</div>
+
+<!-- SLIDE 5: DÉBITOS E CRÉDITOS -->
+<div id="slide5" class="slide">
+  <header><h2>Cadastro de Débitos e Créditos</h2></header>
+  <!-- Conteúdo a implementar -->
+  <button onclick="mostrarSlide(1)">Voltar</button>
+</div>
+
+<!-- SLIDE 6: RELATÓRIO -->
+<div id="slide6" class="slide">
+  <header><h2>Relatório</h2></header>
+  <!-- Conteúdo a implementar -->
+  <button onclick="mostrarSlide(1)">Voltar</button>
+</div>
+
+<!-- SLIDE 7: BACKUP -->
+<div id="slide7" class="slide">
+  <header><h2>Backup</h2></header>
+  <!-- Conteúdo a implementar -->
+  <button onclick="mostrarSlide(1)">Voltar</button>
+</div>
+
+<script>
+  function mostrarSlide(num) {
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach(s => s.classList.remove('active'));
+    document.getElementById('slide' + num).classList.add('active');
+  }
+
+  function login() {
+    const usuario = document.getElementById('usuario').value.trim().toLowerCase();
+    const senha = document.getElementById('senha').value;
+
+    if (usuario === 'benedito' && senha === '1552') {
+      mostrarSlide(1); // Painel ADM
+    } else if ((usuario === 'pedro' || usuario === 'chaguinha') && senha === '1234') {
+      mostrarSlide(2); // Painel Usuário
+    } else {
+      alert('Usuário ou senha inválidos');
+    }
+  }
+
+  function logout() {
+    mostrarSlide(0);
+    document.getElementById('usuario').value = '';
+    document.getElementById('senha').value = '';
+  }
+
+
+let vendedores = JSON.parse(localStorage.getItem('vendedores')) || [];
+let vendasTemp = [];
+let vendedorAtual = null;
+
+function cadastrarVendedor() {
+  const nome = document.getElementById('nomeVendedor').value.trim();
+  const cotacao = parseFloat(document.getElementById('cotacaoVendedor').value);
+
+  if (!nome || isNaN(cotacao)) {
+    alert('Preencha todos os campos corretamente.');
+    return;
+  }
+
+  if (vendedores.find(v => v.nome === nome)) {
+    alert('Vendedor já cadastrado!');
+    return;
+  }
+
+  vendedores.push({ nome, cotacao, vendas: [] });
+  localStorage.setItem('vendedores', JSON.stringify(vendedores));
+  document.getElementById('nomeVendedor').value = '';
+  document.getElementById('cotacaoVendedor').value = '';
+  listarVendedores();
+}
+
+function listarVendedores() {
+  const ul = document.getElementById('listaVendedores');
+  ul.innerHTML = '';
+
+  vendedores.forEach((v, index) => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <strong style="cursor:pointer" onclick="abrirHistorico(${index})">${v.nome}</strong>
+      - Cotação: R$ ${v.cotacao.toFixed(2)}
+      <button onclick="excluirVendedor(${index})">Excluir</button>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+function excluirVendedor(index) {
+  if (confirm('Deseja excluir este vendedor?')) {
+    vendedores.splice(index, 1);
+    localStorage.setItem('vendedores', JSON.stringify(vendedores));
+    listarVendedores();
+  }
+}
+
+function abrirHistorico(index) {
+  vendedorAtual = index;
+  vendasTemp = JSON.parse(JSON.stringify(vendedores[index].vendas || []));
+  document.getElementById('tituloHistorico').innerText = `Histórico de ${vendedores[index].nome}`;
+  atualizarTabelaVendas();
+  document.getElementById('historicoVendas').style.display = 'block';
+}
+
+function fecharHistorico() {
+  document.getElementById('historicoVendas').style.display = 'none';
+  vendedorAtual = null;
+  vendasTemp = [];
+}
+
+function atualizarTabelaVendas() {
+  const tbody = document.querySelector('#tabelaVendas tbody');
+  tbody.innerHTML = '';
+
+  vendasTemp.forEach((v, i) => {
+    const vendido = v.recebido - v.devolvido;
+    const apurado = vendido * vendedores[vendedorAtual].cotacao;
+    const devendo = apurado - v.pago;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="date" value="${v.data}"></td>
+      <td><input type="number" value="${v.recebido}"></td>
+      <td><input type="number" value="${v.devolvido}"></td>
+      <td>${vendido}</td>
+      <td>${apurado.toFixed(2)}</td>
+      <td><input type="number" value="${v.pago}"></td>
+      <td>${devendo.toFixed(2)}</td>
+      <td><button onclick="removerVenda(${i})">Remover</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function adicionarVenda() {
+  vendasTemp.push({
+    data: '',
+    recebido: 0,
+    devolvido: 0,
+    pago: 0
+  });
+  atualizarTabelaVendas();
+}
+
+function removerVenda(index) {
+  vendasTemp.splice(index, 1);
+  atualizarTabelaVendas();
+}
+
+function salvarVendas() {
+  const linhas = document.querySelectorAll('#tabelaVendas tbody tr');
+
+  vendasTemp = Array.from(linhas).map(linha => {
+    return {
+      data: linha.children[0].children[0].value,
+      recebido: parseInt(linha.children[1].children[0].value) || 0,
+      devolvido: parseInt(linha.children[2].children[0].value) || 0,
+      pago: parseFloat(linha.children[5].children[0].value) || 0
+    };
+  });
+
+  vendedores[vendedorAtual].vendas = vendasTemp;
+  localStorage.setItem('vendedores', JSON.stringify(vendedores));
+  alert('Vendas salvas com sucesso!');
+  atualizarTabelaVendas();
+}
+
+function gerarPDF() {
+  alert('Funcionalidade de gerar PDF será implementada em breve.');
+}
+
+// Chamar ao iniciar o slide
+listarVendedores();
+</script>
+
+</body>
+</html>
